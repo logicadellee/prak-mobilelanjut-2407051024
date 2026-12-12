@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/product_provider.dart';
 import '../widgets/product_card.dart';
 import 'product_detail_view.dart';
+import 'location_view.dart';
 
 class ProductListView extends StatefulWidget {
   const ProductListView({super.key});
@@ -16,8 +17,9 @@ class _ProductListViewState extends State<ProductListView> {
   @override
   void initState() {
     super.initState();
-    // Menjalankan permintaan pengambilan data setelah proses perenderan awal selesai
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       context.read<ProductProvider>().fetchProducts();
     });
   }
@@ -30,8 +32,21 @@ class _ProductListViewState extends State<ProductListView> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh Produk',
             onPressed: () {
               context.read<ProductProvider>().fetchProducts();
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.location_on),
+            tooltip: 'Informasi Lokasi',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const LocationView(),
+                ),
+              );
             },
           ),
         ],
@@ -39,9 +54,12 @@ class _ProductListViewState extends State<ProductListView> {
       body: Consumer<ProductProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
           }
-                    if (provider.state == ProductState.error) {
+
+          if (provider.state == ProductState.error) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -54,7 +72,10 @@ class _ProductListViewState extends State<ProductListView> {
                       color: Colors.red,
                     ),
                     const SizedBox(height: 12),
-                    Text(provider.errorMessage, textAlign: TextAlign.center),
+                    Text(
+                      provider.errorMessage,
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () => provider.fetchProducts(),
@@ -78,13 +99,15 @@ class _ProductListViewState extends State<ProductListView> {
               itemCount: provider.products.length,
               itemBuilder: (context, index) {
                 final product = provider.products[index];
+
                 return ProductCard(
                   product: product,
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => ProductDetailView(product: product),
+                        builder: (_) =>
+                            ProductDetailView(product: product),
                       ),
                     );
                   },
