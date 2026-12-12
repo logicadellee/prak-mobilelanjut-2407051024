@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -5,12 +6,14 @@ import '../providers/product_provider.dart';
 import '../widgets/product_card.dart';
 import 'product_detail_view.dart';
 import 'location_view.dart';
+import 'package_demo_view.dart';
 
 class ProductListView extends StatefulWidget {
   const ProductListView({super.key});
 
   @override
-  State<ProductListView> createState() => _ProductListViewState();
+  State<ProductListView> createState() =>
+      _ProductListViewState();
 }
 
 class _ProductListViewState extends State<ProductListView> {
@@ -28,8 +31,11 @@ class _ProductListViewState extends State<ProductListView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Katalog Produk (Arsitektur Berlapis)'),
+        title: const Text(
+          'Katalog Produk (Arsitektur Berlapis)',
+        ),
         actions: [
+          // Tombol refresh
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Refresh Produk',
@@ -37,6 +43,8 @@ class _ProductListViewState extends State<ProductListView> {
               context.read<ProductProvider>().fetchProducts();
             },
           ),
+
+          // Tombol Pertemuan 11
           IconButton(
             icon: const Icon(Icons.location_on),
             tooltip: 'Informasi Lokasi',
@@ -45,6 +53,20 @@ class _ProductListViewState extends State<ProductListView> {
                 context,
                 MaterialPageRoute(
                   builder: (_) => const LocationView(),
+                ),
+              );
+            },
+          ),
+
+          // Tombol Pertemuan 12
+          IconButton(
+            icon: const Icon(Icons.extension),
+            tooltip: 'Packages & Plugins',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const PackageDemoView(),
                 ),
               );
             },
@@ -89,7 +111,9 @@ class _ProductListViewState extends State<ProductListView> {
 
           if (provider.products.isEmpty) {
             return const Center(
-              child: Text('Tidak ada data produk yang tersedia'),
+              child: Text(
+                'Tidak ada data produk yang tersedia',
+              ),
             );
           }
 
